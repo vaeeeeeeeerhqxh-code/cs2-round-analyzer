@@ -59,9 +59,19 @@ def load_match(replay_dir, index_updated, model_updated, model_file):
     return index, replays
 
 
-if replay_sources:
-    view = st.segmented_control("Раздел", ["Повтор матча", "Анализ модели"], default="Повтор матча")
-    if view == "Повтор матча":
+view = st.segmented_control("Раздел", ["Повтор матча", "Анализ модели", "Данные и ошибки"],
+                            default="Повтор матча" if replay_sources else "Анализ модели")
+if view == "Данные и ошибки":
+    from analytics.page import render
+
+    render()
+    st.stop()
+
+if view == "Повтор матча":
+    if not replay_sources:
+        st.info("В папке данных нет сохранённого повтора.")
+        st.stop()
+    else:
         labels = [label for label, _ in replay_sources]
         default_match = next((i for i, label in enumerate(labels) if "aurora-vs-spirit" in label), 0)
         selected_match = st.selectbox("Матч для повтора", labels, index=default_match)
