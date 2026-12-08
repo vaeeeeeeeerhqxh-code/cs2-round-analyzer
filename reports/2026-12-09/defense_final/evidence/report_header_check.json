@@ -1,0 +1,206 @@
+{
+  "pdf_sha256": "91c7ed4b76d5b3ec772a6ee8ba0fe67495d432a737091ef6a4f65f8878b3956d",
+  "pdf_pages": 18,
+  "visually_reviewed_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "reviewed_renders": "report_work/defense_team_docs/render_report/page-01.png through page-12.png",
+  "layout_status": "PASS",
+  "findings": [
+    "No clipped text, missing Kazakh glyphs, overlapping figures or broken table rows observed in pages 1–12.",
+    "Table 5 continues from page10 to11 with repeated column headers.",
+    "Apparent missing top regions in some tool-displayed images were not present in actual PDF or image pixels; cross-rendering and PDF coordinates confirm intact headers. No source geometry was changed."
+  ],
+  "page_coordinates": [
+    {
+      "page": 1,
+      "minimum_text_top_pt": 37.15199999999993,
+      "characters_outside_top": 0,
+      "logo_top_pt": 54.01999999999998,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 2,
+      "minimum_text_top_pt": 37.15199999999993,
+      "characters_outside_top": 0,
+      "logo_top_pt": 54.01999999999998,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 3,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 4,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 5,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 6,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 7,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 8,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 9,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 10,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 11,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    },
+    {
+      "page": 12,
+      "minimum_text_top_pt": 35.712479999999914,
+      "characters_outside_top": 0,
+      "logo_top_pt": 51.17999999999995,
+      "first_three_text_lines": [
+        "АСТАНА МЕЖДУНАРОДНЫЙ",
+        "ХАЛЫҚАРАЛЫҚ УНИВЕРСИТЕТ",
+        "УНИВЕРСИТЕТІ АСТАНА"
+      ]
+    }
+  ],
+  "alternate_renderer_pixel_checks": [
+    {
+      "page": 5,
+      "renderer": "bundled Poppler pdftoppm 108dpi",
+      "nonwhite_bbox": [
+        127,
+        73,
+        830,
+        1239
+      ],
+      "logo_pixel_x450_y100_rgb": [
+        63,
+        63,
+        143
+      ]
+    },
+    {
+      "page": 8,
+      "renderer": "bundled Poppler pdftoppm 108dpi",
+      "nonwhite_bbox": [
+        127,
+        73,
+        830,
+        1239
+      ],
+      "logo_pixel_x450_y100_rgb": [
+        63,
+        63,
+        143
+      ]
+    },
+    {
+      "page": 11,
+      "renderer": "bundled Poppler pdftoppm 108dpi",
+      "nonwhite_bbox": [
+        127,
+        73,
+        830,
+        1238
+      ],
+      "logo_pixel_x450_y100_rgb": [
+        63,
+        63,
+        143
+      ]
+    }
+  ]
+}

@@ -137,8 +137,13 @@ st.title("CS2 Round Analyzer")
 st.caption("Вероятность победы и ключевые моменты записанного раунда")
 if 'navigate_to' in st.session_state:
     st.session_state['main_view'] = st.session_state.pop('navigate_to')
-view = st.segmented_control("Раздел", ["Повтор матча", "Разбор матча", "Загрузить демку", "Анализ модели", "О проекте"],
+view = st.segmented_control("Раздел", ["Повтор матча", "Разбор матча", "Загрузить демку", "Анализ модели", "Данные и ошибки", "О проекте"],
                             default="Повтор матча", key='main_view')
+if view == 'Данные и ошибки':
+    from analytics.page import render
+
+    render()
+    st.stop()
 if view == 'Загрузить демку':
     render_demo_import(folder)
     st.stop()

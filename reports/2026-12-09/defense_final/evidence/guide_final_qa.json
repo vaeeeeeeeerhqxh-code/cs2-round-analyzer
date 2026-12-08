@@ -1,0 +1,44 @@
+{
+  "pages": 8,
+  "page_characters": [
+    1374,
+    1686,
+    1696,
+    2143,
+    1479,
+    1710,
+    2133,
+    2197
+  ],
+  "pdf_sha256": "c6ae0f5bcbeb7f0e66b63583a250bf8f95aacf17a4ae6216eecd48c3c511ed2c",
+  "visually_inspected": true,
+  "inspected_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "visual_findings": [],
+  "source_unchanged": true,
+  "protected_parts_equal": true,
+  "section_geometry_unchanged": true,
+  "live_pr_link_verified_docx_pdf": true,
+  "models_unchanged": true,
+  "total_seconds": 450,
+  "docx_sha256": "03fabd76a1649a1a911c7c40edd56cbff0e60af2a92e3e202a7eda65beb1e53b",
+  "source_document": "reports\\2026-12-07\\update_100\\CS2_100_қорғау_нұсқаулығы.docx",
+  "guide_document": "reports\\2026-12-09\\defense_final\\CS2_қорғау_нұсқаулығы.docx",
+  "speaker_plan": {
+    "1-8": "Нурдаулет",
+    "9": "Аядиль",
+    "10": "Нурдаулет 25 с; Аядиль 35 с",
+    "11": "екеуі",
+    "12": "Нурдаулет"
+  },
+  "historical_module_demos": 32,
+  "current_models_demos": 100
+}

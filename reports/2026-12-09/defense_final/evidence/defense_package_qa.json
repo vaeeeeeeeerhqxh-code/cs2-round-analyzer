@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "date": "2026-12-09",
+  "report_pages": 18,
+  "guide_pages": 8,
+  "slide_count": 12,
+  "speech_seconds": 450,
+  "report_pages_visually_reviewed": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "report_reference_unchanged": "C:\\SVM_practice\\cs2-round-analyzer\\reports\\2026-12-07\\update_100\\CS2_100_жоба_есебі.docx",
+  "report_reference_sha256": "c25cb0344355c53aaf8a7f1797342aee12fb465cdb74369c58d2de9f7944c1ca",
+  "report_protected_parts_exact": 38,
+  "comparison_sha256_unchanged": "1c3ba49b0caae9a77be034d0a1217633a27154359a63c0ebbe6e23a04d34c2d7",
+  "saved_models_and_data_changed": false,
+  "teammate_pr": "https://github.com/vaeeeeeeeerhqxh-code/cs2-round-analyzer/pull/1",
+  "teammate_head": "1b669bafb4434a83201482b39e424bdd808c8b2e",
+  "teammate_commits": [
+    "d4dca4c",
+    "90a5ab9",
+    "37d3079",
+    "1b669ba"
+  ],
+  "scope": "Final100models plus historical32analytics module",
+  "tests": {
+    "analytics": 10,
+    "current_product": 9,
+    "readiness_check": "passed"
+  },
+  "teacher_name": "Not provided; fillable blank retained",
+  "artifacts": {
+    "CS2_defense_final_kk.pdf": {
+      "sha256": "52f6ace5693d0e2cec69efc467281e2f32ed29efc77c0fea2e266b084c9b6323",
+      "bytes": 1554990
+    },
+    "CS2_defense_final_kk.pptx": {
+      "sha256": "2f0293c5ea0ff718ec11038b6a33fe2ee6c1169566913bd953ed7230ce6e7c82",
+      "bytes": 454728
+    },
+    "CS2_жоба_есебі.docx": {
+      "sha256": "cf68efce0723b01f202223b7f4ef77cba660bf98694ac1882dd2ed89dd91542b",
+      "bytes": 3288012
+    },
+    "CS2_жоба_есебі.pdf": {
+      "sha256": "91c7ed4b76d5b3ec772a6ee8ba0fe67495d432a737091ef6a4f65f8878b3956d",
+      "bytes": 874452
+    },
+    "CS2_қорғау_нұсқаулығы.docx": {
+      "sha256": "03fabd76a1649a1a911c7c40edd56cbff0e60af2a92e3e202a7eda65beb1e53b",
+      "bytes": 46700
+    },
+    "CS2_қорғау_нұсқаулығы.pdf": {
+      "sha256": "c6ae0f5bcbeb7f0e66b63583a250bf8f95aacf17a4ae6216eecd48c3c511ed2c",
+      "bytes": 181264
+    }
+  }
+}

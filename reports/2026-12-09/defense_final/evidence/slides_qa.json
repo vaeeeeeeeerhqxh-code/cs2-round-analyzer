@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-09",
+  "slides": 12,
+  "duration_seconds": 450,
+  "all_slide_renders_reviewed": true,
+  "powerpoint_native_open_tested": false,
+  "comparison_chart_and_workbook_preserved_byte_for_byte": true,
+  "editable_native_chart_slides": [
+    7
+  ],
+  "editable_native_table_slides": [
+    8
+  ],
+  "historical32_scope_slides": [
+    9,
+    10,
+    11
+  ],
+  "speaker_notes_verified": 12,
+  "slides_sha256": "2f0293c5ea0ff718ec11038b6a33fe2ee6c1169566913bd953ed7230ce6e7c82",
+  "pdf_sha256": "52f6ace5693d0e2cec69efc467281e2f32ed29efc77c0fea2e266b084c9b6323",
+  "source_sha256": "1bb0b1a6f6de847ea14250b796499038d3b7553e7dea6c826d5685f1c86f980b",
+  "source_path": "C:\\SVM_practice\\cs2-round-analyzer\\reports\\2026-12-07\\update_100\\CS2_defense_100_kk.pptx",
+  "error_case_source": "analytics_case_evidence.json"
+}
