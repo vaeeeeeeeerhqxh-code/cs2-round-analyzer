@@ -1,6 +1,8 @@
 # Model manifests contain hashes of exact bytes; preserve them on every OS.
 # Training plans also fingerprint Python sources, all saved with LF endings.
 *.py text eol=lf
+# Archived source files retain their original bytes and preservation hashes.
+archive/experiments/*.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Preserve document/model bytes on Windows, including ASCII-encoded PDFs.

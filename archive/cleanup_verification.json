@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "baseline_commit": "ee74d6e6fa2aacf960962d13e5e62dc677e0361e",
+  "active_models": [
+    "lr100",
+    "hgb100",
+    "mlp100"
+  ],
+  "root_python_files_before": 133,
+  "root_python_files_after": 42,
+  "old_source_files_relocated": 82,
+  "archived_sources_including_previous_entrypoints": 86,
+  "current_tests_directory": "tests",
+  "unit_and_app_tests_passed": 63,
+  "saved_evidence_files_unchanged": 2328,
+  "frozen_source_files_unchanged": 11,
+  "readiness_with_neural": "passed",
+  "readiness_without_neural": "passed",
+  "original_frozen_evaluation_inputs_check": "passed",
+  "staged_archive_and_frozen_source_hashes_verified": 97,
+  "browser_check": "Replay renders, selector exposes exactly3 current100 models; friend analytics section remains available.",
+  "training_performed": false,
+  "metrics_recomputed": false,
+  "baseline_zip_crc": "passed",
+  "historical_execution": "Use isolated baseline checkout as documented in archive/README.md"
+}

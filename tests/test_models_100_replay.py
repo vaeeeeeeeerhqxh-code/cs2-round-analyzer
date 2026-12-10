@@ -23,7 +23,7 @@ import models_100_replay as api
 from probability_calibration import SigmoidMapper
 from tactical_features import TACTICAL_FEATURES
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data/sample_replay"
 OLD_KEYS = {"lr100": legacy.TUNED_POSITION_70, "hgb100": legacy.HGB_REGULARIZED_70, "mlp100": legacy.TUNED_MLP_70}
 

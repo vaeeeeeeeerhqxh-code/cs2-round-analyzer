@@ -13,7 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 from match_review import build_match_review, export_match_review_html
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def fixture(number=1, shift=.3):

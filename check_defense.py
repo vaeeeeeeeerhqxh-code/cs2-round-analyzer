@@ -1,7 +1,6 @@
 """Read-only readiness check for the three saved defense models and portable demo."""
 
 import argparse
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -25,22 +24,19 @@ def check_release100(root):
 
 def check(include_neural=True):
     failures = []
-    report = json.loads((ROOT / 'defense_release.json').read_text(encoding='utf-8'))
     for module in ['streamlit', 'pandas', 'numpy', 'sklearn', 'joblib', 'pyarrow', 'altair']:
         if importlib.util.find_spec(module) is None:
             failures.append('Missing package: ' + module)
     if include_neural and importlib.util.find_spec('tensorflow') is None:
         failures.append('MLP needs TensorFlow: python -m pip install -r requirements-neural.txt -c model_constraints.txt')
-    for model in report['models'].values():
-        for relative, expected in model['artifacts'].items():
-            source = ROOT / relative
-            if not source.is_file():
-                failures.append('Missing model file: ' + relative)
-                continue
-            with source.open('rb') as stream:
-                actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-            if actual != expected:
-                failures.append('Changed saved artifact: ' + relative)
+    # The application uses only the completed 100-demo release. This verifies
+    # the three saved weights, feature schema, metrics and frozen registry.
+    if not failures:
+        from models_100_replay import load_registry100
+        try:
+            load_registry100(ROOT)
+        except (OSError, ValueError) as error:
+            failures.append('Invalid current 100-demo release: ' + str(error))
     sample = ROOT / 'data/sample_replay'
     for name in ['index.json', 'radar.png', 'equipment.parquet', 'equipment_manifest.json']:
         if not (sample / name).is_file():
@@ -58,14 +54,11 @@ def check(include_neural=True):
         except (ValueError, KeyError, TypeError) as error:
             failures.append('Invalid sample index: ' + str(error))
     for relative in ['mirage_zones.json', 'replay_ui.html',
-                     'data/position_dataset_70/tactical/tuning/monitoring_evaluation.json',
-                     'data/position_dataset_70/tactical/hgb_regularized/comparison.json',
-                     'data/position_dataset_70/position_demos.json',
-                     'data/position_dataset_70/events/events.parquet',
-                     'data/position_dataset_70/events/event_manifest.json']:
+                     'data/position_dataset_100/position_demos.json',
+                     'data/position_dataset_100/events/events.parquet',
+                     'data/position_dataset_100/events/event_manifest.json']:
         if not (ROOT / relative).is_file():
             failures.append('Missing runtime data: ' + relative)
-    failures.extend(check_release100(ROOT))
     full_sample = ROOT / 'data/sample_full_match'
     if full_sample.is_dir():
         try:
@@ -79,7 +72,7 @@ def check(include_neural=True):
     if failures:
         print('NOT READY\n' + '\n'.join(failures))
         return 1
-    print('READY: LR, regularized HGB' + (', MLP' if include_neural else '') +
+    print('READY: 100-demo LR, HGB' + (', MLP' if include_neural else '') +
           '; saved model hashes match; demonstration files exist. No training required.')
     print('Open START_PROJECT.cmd or run: .venv\\Scripts\\python.exe -m streamlit run app.py')
     return 0

@@ -16,7 +16,7 @@ from threadpoolctl import threadpool_limits
 import demo_import as importer
 import equipment_replay as api
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data/sample_replay"
 
 
