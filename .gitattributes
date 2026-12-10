@@ -6,6 +6,11 @@ archive/experiments/*.py -text whitespace=blank-at-eol,blank-at-eof,space-before
 archive/frozen_sources/*.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 assets/replay_ui.html -text
 archive/results/replay_ui_before_equipment.html -text
+# Historical README files are included in the preservation manifest by byte hash.
+data/sample_full_match/README.md -text
+reports/2026-12-06/README.md -text
+reports/2026-12-07/README.md -text
+reports/2026-12-09/defense_final/README.md -text
 *.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Preserve document/model bytes on Windows, including ASCII-encoded PDFs.
