@@ -62,6 +62,7 @@ for source in [sample_root, full_sample_root, replay_root, *sorted(replay_root.g
 @st.cache_data(show_spinner="Считаем прогнозы по раундам...")
 def load_match(replay_dir, index_updated, model_updated, model_file, release_revision=(),
                calibrated=False):
+    """Load predictions together with the exact-frame equipment shown beside them."""
     replay_folder = Path(replay_dir)
     index = json.loads((replay_folder / "index.json").read_text(encoding="utf-8"))
     replays = {item["round"]: json.loads((replay_folder / item["file"]).read_text(encoding="utf-8"))
@@ -200,7 +201,7 @@ if replay_sources:
         html = project_file(folder, "replay_ui.html").read_text(encoding="utf-8")
         html = add_tactical_overlay(html)
         html = html.replace("__REPLAY_JSON__", payload).replace("__RADAR_BASE64__", radar)
-        components.html(html, height=1050, scrolling=False)
+        components.html(html, height=1280, scrolling=True)
         st.stop()
 
 if view == "Повтор матча" and not replay_sources:

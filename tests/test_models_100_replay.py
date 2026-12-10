@@ -20,6 +20,7 @@ from threadpoolctl import threadpool_limits
 import demo_import
 import equipment_replay as legacy
 import models_100_replay as api
+from equipment_features import PLAYER_COUNT_FIELDS
 from probability_calibration import SigmoidMapper
 from project_paths import project_file
 from tactical_features import TACTICAL_FEATURES
@@ -182,6 +183,65 @@ class Models100Replay(unittest.TestCase):
                         self.assertEqual(result[number]["model_metrics"]["test_matches"], 9)
                         self.assertEqual(result[number]["model_release"]["key"], key)
                         self.assertTrue(result[number]["equipment_context"]["exact_ticks"])
+
+    def test_equipment_display_uses_exact_live_inventory_and_freezes_after_outcome(self):
+        with threadpool_limits(limits=4):
+            replay = api.predict100(self.root, self.index, copy.deepcopy(self.replays),
+                                    'lr100', self.sample)[2]
+        active = [frame for frame in replay['frames'] if frame['time'] < replay['outcome_time']]
+        terminal = [frame for frame in replay['frames'] if frame['time'] >= replay['outcome_time']]
+        first = active[0]
+        self.assertEqual(first['equipment']['CT']['value'], 20500)
+        self.assertEqual(first['equipment']['T']['value'], 2650)
+        self.assertEqual(first['equipment']['CT']['rifles'], 3)
+        self.assertEqual(first['equipment']['CT']['smgs'], 2)
+        self.assertEqual(first['equipment']['T']['pistols'], 5)
+        self.assertEqual(first['equipment']['CT']['armored'], 5)
+        self.assertEqual(first['equipment']['T']['armored'], 1)
+
+        later = next(frame for frame in active if any(player['hp'] <= 0 for player in frame['players']))
+        self.assertTrue(any(event['type'] == 'kill' and event['time'] < later['time']
+                            for event in replay['events']))
+        # A dead player's stale frame value makes accidentally counting all players observable.
+        self.assertGreater(sum(player['equipment_value'] for player in later['players']
+                               if player['hp'] <= 0), 0)
+        sidecar = pd.read_parquet(self.sample / 'equipment.parquet')
+        boundary = next(item for item in self.meta['round_boundaries'] if item['round'] == 2)
+        for frame in (first, later):
+            tick = frame.get('tick', int(boundary['start_tick']) + round(frame['time'] * self.meta['tick_rate']))
+            native = sidecar.loc[sidecar['round'].eq(2) & sidecar['tick'].eq(tick)].copy()
+            native.index = native['steamid'].astype(str)
+            self.assertEqual(len(native), 10)
+            self.assertEqual(set(frame['player_loadouts']), {player['id'] for player in frame['players']})
+            for player in frame['players']:
+                row = native.loc[player['id']]
+                loadout = frame['player_loadouts'][player['id']]
+                for field in ('primary_weapon', 'secondary_weapon', 'armor', 'helmet',
+                              'inventory_known', *PLAYER_COUNT_FIELDS):
+                    self.assertEqual(loadout[field], row[field], (frame['time'], player['id'], field))
+            for side in ('CT', 'T'):
+                live = [player for player in frame['players'] if player['side'] == side and player['hp'] > 0]
+                native_live = native.loc[[player['id'] for player in live]]
+                expected = {
+                    'value': sum(player['equipment_value'] for player in live),
+                    'alive': len(live), 'armored': int(native_live['armor'].gt(0).sum()),
+                    'armor': int(native_live['armor'].sum()), 'helmets': int(native_live['helmet'].sum()),
+                    'kits': sum(bool(player['defuse_kit']) for player in live),
+                    'inventory_complete': bool(native_live['inventory_known'].all()),
+                    **{field: int(native_live[field].sum()) for field in PLAYER_COUNT_FIELDS},
+                }
+                for field, value in expected.items():
+                    self.assertEqual(frame['equipment'][side][field], value, (frame['time'], side, field))
+
+        for frame in active:
+            self.assertEqual(frame['equipment_time'], frame['time'])
+            self.assertIs(frame['equipment_frozen'], False)
+        self.assertTrue(terminal)
+        for frame in terminal:
+            self.assertEqual(frame['equipment'], active[-1]['equipment'])
+            self.assertEqual(frame['player_loadouts'], active[-1]['player_loadouts'])
+            self.assertEqual(frame['equipment_time'], active[-1]['time'])
+            self.assertIs(frame['equipment_frozen'], True)
 
     def test_calibration_precedes_rounding_and_rejects_other_models(self):
         captured = []

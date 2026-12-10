@@ -251,6 +251,33 @@ def equipment_sidecar(root, index, replays, replay_dir=None, stage=50):
     return meta, requests, table
 
 
+def equipment_display(players):
+    """UI-only summaries from the same exact snapshots used by the model."""
+    from equipment_features import PLAYER_COUNT_FIELDS
+
+    teams = {}
+    for side in ("CT", "T"):
+        live = [p for p in players if p["side"] == side and p["hp"] > 0]
+        teams[side] = {
+            "value": sum(int(p["equipment_value"]) for p in live),
+            "alive": len(live),
+            "armored": sum(int(p["armor"]) > 0 for p in live),
+            "armor": sum(int(p["armor"]) for p in live),
+            "helmets": sum(bool(p["helmet"]) for p in live),
+            "kits": sum(bool(p["defuse_kit"]) for p in live),
+            "inventory_complete": all(bool(p["inventory_known"]) for p in live),
+            **{name: sum(int(p[name]) for p in live) for name in PLAYER_COUNT_FIELDS},
+        }
+    loadouts = {str(p["id"]): {
+        "primary_weapon": str(p["primary_weapon"] or ""),
+        "secondary_weapon": str(p["secondary_weapon"] or ""),
+        "armor": int(p["armor"]), "helmet": bool(p["helmet"]),
+        "inventory_known": bool(p["inventory_known"]),
+        **{name: int(p[name]) for name in PLAYER_COUNT_FIELDS},
+    } for p in players}
+    return teams, loadouts
+
+
 def predict_equipment_match(root, index, replays, key, replay_dir=None, predictor=None,
                             probability_mapper=None, metrics_override=None, *,
                             state_predictor=None, tactical_report_override=None, dataset_stage=None):
@@ -315,6 +342,9 @@ def predict_equipment_match(root, index, replays, key, replay_dir=None, predicto
                     raise EventReplayUnavailable(f"Не удалось проверить зоны и состояние C4 текущего кадра: {error}") from error
                 values.update(analysis["features"])
                 frame["tactical"] = analysis["metadata"]
+            frame["equipment"], frame["player_loadouts"] = equipment_display(players)
+            frame["equipment_time"] = frame["time"]
+            frame["equipment_frozen"] = False
             rows.append({"demo_filename": meta["file"], "demo_sha256": meta["sha256"],
                          "round": int(number), "tick": int(request.tick), **values})
         lengths.append((int(number), len(active)))
@@ -372,9 +402,15 @@ def predict_equipment_match(root, index, replays, key, replay_dir=None, predicto
         _apply_probabilities(replays[number], probability[cursor:cursor + count])
         replays[number]["model_metrics"] = metrics
         replays[number]["equipment_context"] = {"source_sha256": meta["sha256"], "exact_ticks": True}
+        # The predictor stops at the outcome; do not invent post-round inventories.
+        replay = replays[number]
+        active = [f for f in replay["frames"] if f["time"] < replay.get("outcome_time", replay["duration"])]
+        for frame in replay["frames"]:
+            if frame["time"] >= replay.get("outcome_time", replay["duration"]):
+                for field in ("equipment", "player_loadouts", "equipment_time"):
+                    frame[field] = active[-1][field]
+                frame["equipment_frozen"] = True
         if key in TACTICAL_KEYS:
-            replay = replays[number]
-            active = [f for f in replay["frames"] if f["time"] < replay.get("outcome_time", replay["duration"])]
             for frame in replay["frames"]:
                 if frame["time"] >= replay.get("outcome_time", replay["duration"]):
                     frame["tactical"] = active[-1]["tactical"]
