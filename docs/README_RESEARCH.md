@@ -1,6 +1,6 @@
 # CS2 Round Analyzer
 
-> Историческое описание исследований. С 10 декабря 2026 года старые программы перенесены в `archive/experiments/`; команды ниже относятся к исходной структуре. Для воспроизведения используйте [отдельную историческую версию](archive/README.md). Актуальный запуск и три модели описаны в [README.md](README.md).
+> Историческое описание исследований. С 10 декабря 2026 года старые программы перенесены в `archive/experiments/`; команды ниже относятся к исходной структуре. Для воспроизведения используйте [отдельную историческую версию](../archive/README.md). Актуальный запуск и три модели описаны в [README.md](../README.md).
 
 **Интерактивный анализ переломных моментов раунда Counter-Strike 2 методами машинного обучения.**
 
@@ -15,7 +15,7 @@
 - Пять подходов: **логистическая регрессия (LR), MLP, GRU, HistGradientBoosting (HGB) и Deep Sets**.
 - На основной странице анализа — **«Deep Sets · данные игроков»**. Прежние сравнения и **7 вариантов LR/GRU/MLP/HGB** сохранены. В архиве — **22 записи экспериментов**.
 - Сохранены старые модели и результаты. Для подготовленного демонстрационного раунда доступны **20 вариантов прогноза**, включая исторические; доступность зависит от данных выбранного повтора и установленных зависимостей.
-- Подготовлены [отчёт и материалы для защиты на казахском](reports/2026-12-06/README.md).
+- Подготовлены [отчёт и материалы для защиты на казахском](../reports/2026-12-06/README.md).
 
 Исходный набор **271 демки** — отдельный ранний табличный эксперимент. Его нельзя путать с текущими 70 демо с позициями или напрямую сравнивать их accuracy: отличаются данные, признаки и контрольные матчи.
 
@@ -34,7 +34,7 @@ cd C:\SVM_practice\cs2-round-analyzer
 
 ## Установка после клонирования
 
-Проверенная среда — **Python 3.12**. Версии, с которыми обучены модели, закреплены в [model_constraints.txt](model_constraints.txt).
+Проверенная среда — **Python 3.12**. Версии, с которыми обучены модели, закреплены в [model_constraints.txt](../model_constraints.txt).
 
 ```powershell
 git clone https://github.com/vaeeeeeeeerhqxh-code/cs2-round-analyzer.git
@@ -73,7 +73,7 @@ LR/HGB и таблица уже рассчитанных результатов 
 | Контроль 2 | 5 | 130 | 2 334 |
 | Всего | 70 | 1 613 | 29 090 |
 
-Кадры для обучения извлекаются каждые пять секунд. Из 29 098 запрошенных кадров 8 отсутствовали у парсера: они зарегистрированы и не заменены выдуманными координатами. В готовой таблице нет пропусков признаков и дубликатов ключей состояния; подробности — [EDA отчёта](reports/2026-12-06/evidence/eda_summary.json).
+Кадры для обучения извлекаются каждые пять секунд. Из 29 098 запрошенных кадров 8 отсутствовали у парсера: они зарегистрированы и не заменены выдуманными координатами. В готовой таблице нет пропусков признаков и дубликатов ключей состояния; подробности — [EDA отчёта](../reports/2026-12-06/evidence/eda_summary.json).
 
 **136 = 74 прежних признака + 26 признаков зон + 36 признаков C4.** 26 зонных счётчиков — это 12 приблизительных областей Mirage и `other`, отдельно для CT и T. Зоны двухмерные: стены, высота и видимость не учитываются. Положение сброшенной C4 — последнее известное наблюдение с признаком возраста и неизвестности, а не всегда её точная текущая координата.
 
@@ -88,7 +88,7 @@ GRU дополнительно получает структурированны
 
 ## Последний эксперимент: Deep Sets на отдельных игроках
 
-Сеть получает текущие данные каждого из десяти игроков: координаты XYZ, HP, броню, экипировку и оружие. Общий блок `32 → 32` обрабатывает каждого игрока; представления живых игроков суммируются отдельно для CT/T и объединяются с обработанными 136 признаками состояния. Порядок игроков не влияет на ответ, погибшие маскируются. Имена и SteamID не являются входными признаками. Финальная сеть содержит **10 241 параметр**. [Методика и файлы](docs/DEEP_SETS.md), [фактическое сравнение](data/position_dataset_70/deep_sets/experiment/comparison.json).
+Сеть получает текущие данные каждого из десяти игроков: координаты XYZ, HP, броню, экипировку и оружие. Общий блок `32 → 32` обрабатывает каждого игрока; представления живых игроков суммируются отдельно для CT/T и объединяются с обработанными 136 признаками состояния. Порядок игроков не влияет на ответ, погибшие маскируются. Имена и SteamID не являются входными признаками. Финальная сеть содержит **10 241 параметр**. [Методика и файлы](DEEP_SETS.md), [фактическое сравнение](../data/position_dataset_70/deep_sets/experiment/comparison.json).
 
 | Оценка | HGB136 | LR136 после подбора | Deep Sets |
 | --- | ---: | ---: | ---: |
@@ -108,7 +108,7 @@ GRU дополнительно получает структурированны
 
 ## Предыдущий эксперимент: объём обучающих демо и высота
 
-Проведены два отдельных сравнения с **исходным HGB136 и его прежними параметрами**, без нового подбора. Это не продолжение изменения параметров регуляризованного HGB. Источник — [сохранённое сравнение](data/position_dataset_70/height/hgb_experiment/comparison.json), методика — [HGB_LEARNING_HEIGHT.md](docs/HGB_LEARNING_HEIGHT.md).
+Проведены два отдельных сравнения с **исходным HGB136 и его прежними параметрами**, без нового подбора. Это не продолжение изменения параметров регуляризованного HGB. Источник — [сохранённое сравнение](../data/position_dataset_70/height/hgb_experiment/comparison.json), методика — [HGB_LEARNING_HEIGHT.md](HGB_LEARNING_HEIGHT.md).
 
 Для кривой внутри каждой из пяти train-частей выбраны вложенные подмножества целых демо: 25%, 50%, 75% и 100%. Проверочные матчи остались прежними. Для первых трёх долей использованы три фиксированных порядка; точка 100% один раз переиспользует пять старых моделей.
 
@@ -137,7 +137,7 @@ GRU дополнительно получает структурированны
 
 ## Предыдущий эксперимент: регуляризация HGB
 
-Проверены более простые деревья, большие группы примеров в листьях, L2-регуляризация и четыре значения числа итераций. Использованы прежние **136 признаков, все состояния и те же пять разбиений 56 обучающих демо**. Выбор — только по объединённой OOF accuracy, затем Brier по раундам; прежний HGB тоже участвует. Источник — [сравнение](data/position_dataset_70/tactical/hgb_regularized/comparison.json), подробности — [HGB_REGULARIZATION.md](docs/HGB_REGULARIZATION.md).
+Проверены более простые деревья, большие группы примеров в листьях, L2-регуляризация и четыре значения числа итераций. Использованы прежние **136 признаков, все состояния и те же пять разбиений 56 обучающих демо**. Выбор — только по объединённой OOF accuracy, затем Brier по раундам; прежний HGB тоже участвует. Источник — [сравнение](../data/position_dataset_70/tactical/hgb_regularized/comparison.json), подробности — [HGB_REGULARIZATION.md](HGB_REGULARIZATION.md).
 
 | Оценка | Прежний HGB | HGB с регуляризацией |
 | --- | ---: | ---: |
@@ -156,9 +156,9 @@ GRU дополнительно получает структурированны
 
 ## Предыдущий эксперимент: взаимодействия и движение
 
-После эксперимента выполнена [диагностика обучения, уверенных ошибок на карте и старта после события](reports/2026-12-06/hgb_diagnostics/README.md). У HGB136 accuracy на обучении 83,19%, OOF 74,46%; более сложные сохранённые HGB сильнее переобучаются. После первого убийства accuracy составляет 82,29% / 82,11%, но охват только 58,9% / 54,8% состояний; это отдельный срез, а не повышение общей точности. Диагностика доступна в закрытом блоке «Диагностика точности и ошибки на карте»; поведение воспроизведения не изменено.
+После эксперимента выполнена [диагностика обучения, уверенных ошибок на карте и старта после события](../reports/2026-12-06/hgb_diagnostics/README.md). У HGB136 accuracy на обучении 83,19%, OOF 74,46%; более сложные сохранённые HGB сильнее переобучаются. После первого убийства accuracy составляет 82,29% / 82,11%, но охват только 58,9% / 54,8% состояний; это отдельный срез, а не повышение общей точности. Диагностика доступна в закрытом блоке «Диагностика точности и ошибки на карте»; поведение воспроизведения не изменено.
 
-Проверены три версии одного HGB на тех же 56 обучающих демках, пяти групповых разбиениях и двух контролях. Параметры, веса раундов и порог 0.5 одинаковы; нового подбора параметров не было. Старые 136 признаков сохранены, добавлены 44 признака взаимодействий и затем ещё 44 признака движения. Источник — [сохранённое сравнение](data/position_dataset_70/interactions/hgb_ablation/comparison.json).
+Проверены три версии одного HGB на тех же 56 обучающих демках, пяти групповых разбиениях и двух контролях. Параметры, веса раундов и порог 0.5 одинаковы; нового подбора параметров не было. Старые 136 признаков сохранены, добавлены 44 признака взаимодействий и затем ещё 44 признака движения. Источник — [сохранённое сравнение](../data/position_dataset_70/interactions/hgb_ablation/comparison.json).
 
 | Признаки HGB | OOF accuracy | Accuracy, 9 матчей | Brier, 9 ↓ | Accuracy, 5 матчей | Brier, 5 ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -168,11 +168,11 @@ GRU дополнительно получает структурированны
 
 **Устойчивого роста accuracy нет; 80% не достигнуты. По заранее заданному критерию OOF выбрана прежняя версия на 136 признаках.** Движение немного улучшило результат относительно базы на пяти контрольных матчах, но ухудшило accuracy на девяти. Выбор версии не пересматривался по контролю. Все три результата сохранены; превосходство статистически не установлено.
 
-Взаимодействия связывают HP/оружие игрока с его расположением относительно противника, союзников, A/B и C4. Движение — смещение между прошлыми и текущими наблюдениями одного игрока в том же раунде. Отсутствие истории обозначается явно; будущие кадры не используются. Расстояния двухмерные, без проверки стен и видимости; перемещение между двумя кадрами не является полной траекторией. Подробности, ограничения и воспроизводимость — [описание эксперимента](docs/HGB_PLAYER_ABLATION.md).
+Взаимодействия связывают HP/оружие игрока с его расположением относительно противника, союзников, A/B и C4. Движение — смещение между прошлыми и текущими наблюдениями одного игрока в том же раунде. Отсутствие истории обозначается явно; будущие кадры не используются. Расстояния двухмерные, без проверки стен и видимости; перемещение между двумя кадрами не является полной траекторией. Подробности, ограничения и воспроизводимость — [описание эксперимента](HGB_PLAYER_ABLATION.md).
 
 ## Предыдущий этап: одинаковые 136 признаков состояния
 
-GRU дополнительно использует историю событий; сравнение с LR/MLP не отделяет эффект этой истории от эффекта архитектуры. Источник чисел — [сохранённый отчёт HGB](data/position_dataset_70/tactical/hgb/monitoring_evaluation.json).
+GRU дополнительно использует историю событий; сравнение с LR/MLP не отделяет эффект этой истории от эффекта архитектуры. Источник чисел — [сохранённый отчёт HGB](../data/position_dataset_70/tactical/hgb/monitoring_evaluation.json).
 
 | Вариант | Accuracy, 9 матчей | Brier, 9 ↓ | Accuracy, 5 матчей | Brier, 5 ↓ |
 | --- | ---: | ---: | ---: | ---: |
@@ -196,27 +196,27 @@ Accuracy показывает долю правильно классифицир
 
 | Путь | Содержимое |
 | --- | --- |
-| [app.py](app.py), [compact_analysis_view.py](compact_analysis_view.py) | Повтор матча и компактная страница анализа |
-| [data/sample_replay/](data/sample_replay/) | Переносимый демонстрационный раунд без исходной демки |
-| [data/position_dataset_70/demo_sources.json](data/position_dataset_70/demo_sources.json) | Источники демо, ссылки на матчи, SHA-256 и роли |
-| [data/position_dataset_70/collection_summary.json](data/position_dataset_70/collection_summary.json) | Размер и состав набора |
-| [data/position_dataset_70/player_positions.parquet](data/position_dataset_70/player_positions.parquet) | Записи отдельных игроков с координатами |
-| [data/position_dataset_70/equipment/](data/position_dataset_70/equipment/) | Состояния с экипировкой и сведения игроков |
-| [data/position_dataset_70/events/events.parquet](data/position_dataset_70/events/events.parquet) | Журнал событий |
-| [data/position_dataset_70/tactical/position_states.parquet](data/position_dataset_70/tactical/position_states.parquet) | Сохранённая базовая таблица: 136 признаков плюс метаданные |
-| [data/position_dataset_70/interactions/position_states.parquet](data/position_dataset_70/interactions/position_states.parquet) | Новая таблица: 224 признака плюс те же метаданные |
-| [interaction_features.py](interaction_features.py), [data/position_dataset_70/interactions/feature_manifest.json](data/position_dataset_70/interactions/feature_manifest.json) | Взаимодействия игроков, прошлое движение и точные определения признаков |
-| [data/position_dataset_70/interactions/hgb_ablation/](data/position_dataset_70/interactions/hgb_ablation/) | План, новые модели, прогнозы, сравнение 136/180/224 и проверка |
-| [data/position_dataset_70/tactical/hgb_regularized/](data/position_dataset_70/tactical/hgb_regularized/) | Новый подбор регуляризации HGB, 72 стадии, модели, сравнение обучения/OOF/контроля |
-| [data/position_dataset_70/height/position_states.parquet](data/position_dataset_70/height/position_states.parquet), [height_features.py](height_features.py) | Исходные 136 плюс 23 признака текущей высоты игроков, определения и обработанная таблица |
-| [data/position_dataset_70/height/hgb_experiment/](data/position_dataset_70/height/hgb_experiment/) | Кривая объёма данных, сравнение 136/159, модели, прогнозы и проверка |
-| [data/position_dataset_70/deep_sets/](data/position_dataset_70/deep_sets/), [deep_sets.py](deep_sets.py) | Данные каждого игрока, схемы, общая архитектура Deep Sets и предсказание |
-| [data/position_dataset_70/deep_sets/experiment/](data/position_dataset_70/deep_sets/experiment/) | План, внутренние/внешние сети, финальная модель, сравнение с HGB/LR и проверка |
-| [tactical_features.py](tactical_features.py), [mirage_zones.json](mirage_zones.json) | Общие тактические признаки обучения/повтора и зоны |
-| [data/position_dataset_70/tactical/](data/position_dataset_70/tactical/) | Модели `classic`, `event_gru`, `mlp`, подбор `tuning`, эксперимент `hgb` |
-| [experiment_history.json](experiment_history.json), [data/history/](data/history/) | 22 записи истории и архивы прежних артефактов |
-| [reports/2026-12-06/](reports/2026-12-06/) | Отчёт, защита, EDA и примеры ошибок |
-| [data/cs2-round-states.parquet](data/cs2-round-states.parquet), [results.json](results.json) | Отдельный исходный эксперимент на 271 демке |
+| [app.py](../src/app.py), [compact_analysis_view.py](../archive/experiments/compact_analysis_view.py) | Повтор матча и компактная страница анализа |
+| [data/sample_replay/](../data/sample_replay/) | Переносимый демонстрационный раунд без исходной демки |
+| [data/position_dataset_70/demo_sources.json](../data/position_dataset_70/demo_sources.json) | Источники демо, ссылки на матчи, SHA-256 и роли |
+| [data/position_dataset_70/collection_summary.json](../data/position_dataset_70/collection_summary.json) | Размер и состав набора |
+| [data/position_dataset_70/player_positions.parquet](../data/position_dataset_70/player_positions.parquet) | Записи отдельных игроков с координатами |
+| [data/position_dataset_70/equipment/](../data/position_dataset_70/equipment/) | Состояния с экипировкой и сведения игроков |
+| [data/position_dataset_70/events/events.parquet](../data/position_dataset_70/events/events.parquet) | Журнал событий |
+| [data/position_dataset_70/tactical/position_states.parquet](../data/position_dataset_70/tactical/position_states.parquet) | Сохранённая базовая таблица: 136 признаков плюс метаданные |
+| [data/position_dataset_70/interactions/position_states.parquet](../data/position_dataset_70/interactions/position_states.parquet) | Новая таблица: 224 признака плюс те же метаданные |
+| [interaction_features.py](../archive/experiments/interaction_features.py), [data/position_dataset_70/interactions/feature_manifest.json](../data/position_dataset_70/interactions/feature_manifest.json) | Взаимодействия игроков, прошлое движение и точные определения признаков |
+| [data/position_dataset_70/interactions/hgb_ablation/](../data/position_dataset_70/interactions/hgb_ablation/) | План, новые модели, прогнозы, сравнение 136/180/224 и проверка |
+| [data/position_dataset_70/tactical/hgb_regularized/](../data/position_dataset_70/tactical/hgb_regularized/) | Новый подбор регуляризации HGB, 72 стадии, модели, сравнение обучения/OOF/контроля |
+| [data/position_dataset_70/height/position_states.parquet](../data/position_dataset_70/height/position_states.parquet), [height_features.py](../archive/experiments/height_features.py) | Исходные 136 плюс 23 признака текущей высоты игроков, определения и обработанная таблица |
+| [data/position_dataset_70/height/hgb_experiment/](../data/position_dataset_70/height/hgb_experiment/) | Кривая объёма данных, сравнение 136/159, модели, прогнозы и проверка |
+| [data/position_dataset_70/deep_sets/](../data/position_dataset_70/deep_sets/), [deep_sets.py](../archive/experiments/deep_sets.py) | Данные каждого игрока, схемы, общая архитектура Deep Sets и предсказание |
+| [data/position_dataset_70/deep_sets/experiment/](../data/position_dataset_70/deep_sets/experiment/) | План, внутренние/внешние сети, финальная модель, сравнение с HGB/LR и проверка |
+| [tactical_features.py](../src/tactical_features.py), [mirage_zones.json](../assets/mirage_zones.json) | Общие тактические признаки обучения/повтора и зоны |
+| [data/position_dataset_70/tactical/](../data/position_dataset_70/tactical/) | Модели `classic`, `event_gru`, `mlp`, подбор `tuning`, эксперимент `hgb` |
+| [experiment_history.json](../archive/results/experiment_history.json), [data/history/](../data/history/) | 22 записи истории и архивы прежних артефактов |
+| [reports/2026-12-06/](../reports/2026-12-06/) | Отчёт, защита, EDA и примеры ошибок |
+| [data/cs2-round-states.parquet](../data/cs2-round-states.parquet), [results.json](../archive/results/results.json) | Отдельный исходный эксперимент на 271 демке |
 
 `.dem` — запись матча, не видео; `.parquet` — обработанные таблицы; `.joblib` — обычные модели; `.keras` — нейросети; JSON хранит схемы, параметры и метрики. GRU требует также своего токенизатора и масштабирования.
 
@@ -234,33 +234,33 @@ Accuracy показывает долю правильно классифицир
 
 ## Воспроизводимость и история
 
-[Подробные описания этапов и команды обучения](docs/EXPERIMENTS_ARCHIVE.md) сохранены отдельно. Для обычного запуска они не нужны. Завершённые эксперименты защищены от перезаписи; новые исследования следует сохранять отдельным запуском с собственным планом и папкой результатов.
+[Подробные описания этапов и команды обучения](EXPERIMENTS_ARCHIVE.md) сохранены отдельно. Для обычного запуска они не нужны. Завершённые эксперименты защищены от перезаписи; новые исследования следует сохранять отдельным запуском с собственным планом и папкой результатов.
 
-Последний эксперимент описан в [DEEP_SETS.md](docs/DEEP_SETS.md): [build_deep_sets_dataset.py](build_deep_sets_dataset.py), [train_deep_sets.py](train_deep_sets.py), [evaluate_deep_sets.py](evaluate_deep_sets.py), [verify_deep_sets.py](verify_deep_sets.py). Добавлен один новый запуск; прежние 21 запись сохранены в [архиве до Deep Sets](data/history/before_deep_sets/).
+Последний эксперимент описан в [DEEP_SETS.md](DEEP_SETS.md): [build_deep_sets_dataset.py](../archive/experiments/build_deep_sets_dataset.py), [train_deep_sets.py](../archive/experiments/train_deep_sets.py), [evaluate_deep_sets.py](../archive/experiments/evaluate_deep_sets.py), [verify_deep_sets.py](../archive/experiments/verify_deep_sets.py). Добавлен один новый запуск; прежние 21 запись сохранены в [архиве до Deep Sets](../data/history/before_deep_sets/).
 
-[Независимая проверка Deep Sets](data/position_dataset_70/deep_sets/experiment/verification.json) прошла **3 658 условий**, подтвердила сохранность **1 781 прежнего артефакта**, восстановила все 29 090 состояний / 290 900 записей игроков и проверила 11 новых сетей и 10 прежних baseline-fold. Аудит не обучает модели: заново проверяет входы, fit-only статистики/словари, разбиения, выбор эпох, прогнозы, метрики, перестановку/маскирование и историю. Прошли **10 тестов данных/сети и 16 тестов анализа**, а полный AppTest проверил реальные результаты, оба контроля, график, старые разделы и историю из 22 запусков.
+[Независимая проверка Deep Sets](../data/position_dataset_70/deep_sets/experiment/verification.json) прошла **3 658 условий**, подтвердила сохранность **1 781 прежнего артефакта**, восстановила все 29 090 состояний / 290 900 записей игроков и проверила 11 новых сетей и 10 прежних baseline-fold. Аудит не обучает модели: заново проверяет входы, fit-only статистики/словари, разбиения, выбор эпох, прогнозы, метрики, перестановку/маскирование и историю. Прошли **10 тестов данных/сети и 16 тестов анализа**, а полный AppTest проверил реальные результаты, оба контроля, график, старые разделы и историю из 22 запусков.
 
-Предыдущий эксперимент описан в [HGB_LEARNING_HEIGHT.md](docs/HGB_LEARNING_HEIGHT.md): [build_height_dataset.py](build_height_dataset.py), [train_hgb_learning_height.py](train_hgb_learning_height.py), [evaluate_hgb_learning_height.py](evaluate_hgb_learning_height.py), [verify_hgb_learning_height.py](verify_hgb_learning_height.py). В историю добавлена только модель с высотой — один новый запуск. Прежние 20 записей сохранены в [архиве до кривой и высоты](data/history/before_learning_height/); кривая хранится отдельной диагностикой.
+Предыдущий эксперимент описан в [HGB_LEARNING_HEIGHT.md](HGB_LEARNING_HEIGHT.md): [build_height_dataset.py](../archive/experiments/build_height_dataset.py), [train_hgb_learning_height.py](../archive/experiments/train_hgb_learning_height.py), [evaluate_hgb_learning_height.py](../archive/experiments/evaluate_hgb_learning_height.py), [verify_hgb_learning_height.py](../archive/experiments/verify_hgb_learning_height.py). В историю добавлена только модель с высотой — один новый запуск. Прежние 20 записей сохранены в [архиве до кривой и высоты](../data/history/before_learning_height/); кривая хранится отдельной диагностикой.
 
-[Независимая проверка кривой и высоты](data/position_dataset_70/height/hgb_experiment/verification.json) прошла **3 507 условий**, сохранила **1 524 прежних артефакта** и заново рассчитала все 23 добавленных признака на 29 090 состояниях, прогнозы сохранённых моделей и метрики. Новых обучений при проверке не было. Прошли 8 тестов признаков и 14 тестов анализа; полный AppTest проверил реальные результаты, оба графика, предыдущие разделы и историю из 21 запуска.
+[Независимая проверка кривой и высоты](../data/position_dataset_70/height/hgb_experiment/verification.json) прошла **3 507 условий**, сохранила **1 524 прежних артефакта** и заново рассчитала все 23 добавленных признака на 29 090 состояниях, прогнозы сохранённых моделей и метрики. Новых обучений при проверке не было. Прошли 8 тестов признаков и 14 тестов анализа; полный AppTest проверил реальные результаты, оба графика, предыдущие разделы и историю из 21 запуска.
 
-Предыдущий эксперимент описан в [HGB_REGULARIZATION.md](docs/HGB_REGULARIZATION.md): [train_hgb_regularized.py](train_hgb_regularized.py), [evaluate_hgb_regularized.py](evaluate_hgb_regularized.py), [verify_hgb_regularized.py](verify_hgb_regularized.py). Тогда в историю добавлен один запуск; прежние 19 записей сохранены без изменений в [архиве до регуляризации](data/history/before_hgb_regularization/). Проверка использовала сохранённые стадии и модели, без повторного обучения сетки.
+Предыдущий эксперимент описан в [HGB_REGULARIZATION.md](HGB_REGULARIZATION.md): [train_hgb_regularized.py](../archive/experiments/train_hgb_regularized.py), [evaluate_hgb_regularized.py](../archive/experiments/evaluate_hgb_regularized.py), [verify_hgb_regularized.py](../archive/experiments/verify_hgb_regularized.py). Тогда в историю добавлен один запуск; прежние 19 записей сохранены без изменений в [архиве до регуляризации](../data/history/before_hgb_regularization/). Проверка использовала сохранённые стадии и модели, без повторного обучения сетки.
 
-[Независимая проверка регуляризации](data/position_dataset_70/tactical/hgb_regularized/verification.json) прошла **5 166 условий** и подтвердила сохранность **1 237 прежних артефактов**. Повторно рассчитаны прогнозы всех 90 CV-моделей на четырёх стадиях, OOF-выбор, показатели разрыва и финальные метрики. Новых обучений при проверке не было. Прошли 10 тестов разделов анализа и 7 тестов воспроизведения; полный AppTest проверил реальные результаты 9/5, прежние сравнения, диагностику, историю из 20 записей и сохранённую модель по умолчанию.
+[Независимая проверка регуляризации](../data/position_dataset_70/tactical/hgb_regularized/verification.json) прошла **5 166 условий** и подтвердила сохранность **1 237 прежних артефактов**. Повторно рассчитаны прогнозы всех 90 CV-моделей на четырёх стадиях, OOF-выбор, показатели разрыва и финальные метрики. Новых обучений при проверке не было. Прошли 10 тестов разделов анализа и 7 тестов воспроизведения; полный AppTest проверил реальные результаты 9/5, прежние сравнения, диагностику, историю из 20 записей и сохранённую модель по умолчанию.
 
-Предыдущее сравнение признаков описано в [HGB_PLAYER_ABLATION.md](docs/HGB_PLAYER_ABLATION.md): [build_interaction_dataset.py](build_interaction_dataset.py), [train_interaction_hgb.py](train_interaction_hgb.py), [evaluate_interaction_hgb.py](evaluate_interaction_hgb.py), [verify_interaction_hgb.py](verify_interaction_hgb.py). Тогда в историю добавлены два запуска; прежние 17 записей сохранены без изменений.
+Предыдущее сравнение признаков описано в [HGB_PLAYER_ABLATION.md](HGB_PLAYER_ABLATION.md): [build_interaction_dataset.py](../archive/experiments/build_interaction_dataset.py), [train_interaction_hgb.py](../archive/experiments/train_interaction_hgb.py), [evaluate_interaction_hgb.py](../archive/experiments/evaluate_interaction_hgb.py), [verify_interaction_hgb.py](../archive/experiments/verify_interaction_hgb.py). Тогда в историю добавлены два запуска; прежние 17 записей сохранены без изменений.
 
-[Проверка сравнения признаков](data/position_dataset_70/interactions/hgb_ablation/verification.json) прошла 171 условие и подтвердила сохранность 1 166 прежних артефактов. Прошли 16 тестов признаков и 3 сценария интерфейса; тогда полный AppTest приложения проверил результаты на 9/5/OOF, доступность прежних семи моделей и историю из 19 запусков.
+[Проверка сравнения признаков](../data/position_dataset_70/interactions/hgb_ablation/verification.json) прошла 171 условие и подтвердила сохранность 1 166 прежних артефактов. Прошли 16 тестов признаков и 3 сценария интерфейса; тогда полный AppTest приложения проверил результаты на 9/5/OOF, доступность прежних семи моделей и историю из 19 запусков.
 
-Исходный подбор HGB: [hgb_plan.json](hgb_plan.json), [train_tactical_hgb.py](train_tactical_hgb.py), [evaluate_tactical_hgb.py](evaluate_tactical_hgb.py), [verify_hgb.py](verify_hgb.py). Подбор LR/GRU/MLP описан в [tuning_plan.json](tuning_plan.json).
+Исходный подбор HGB: [hgb_plan.json](../archive/results/hgb_plan.json), [train_tactical_hgb.py](../archive/experiments/train_tactical_hgb.py), [evaluate_tactical_hgb.py](../archive/experiments/evaluate_tactical_hgb.py), [verify_hgb.py](../archive/experiments/verify_hgb.py). Подбор LR/GRU/MLP описан в [tuning_plan.json](../archive/results/tuning_plan.json).
 
-Сохранённая проверка HGB прошла **2 510 условий**; проверка интерфейса — **187 условий**, ещё 29 относятся к разделам архива. Это результаты выполненных проверок в [verification.json](data/position_dataset_70/tactical/hgb/verification.json) и [ui_verification.json](data/position_dataset_70/tactical/hgb/ui_verification.json), а не статистическая уверенность в качестве модели. Интерфейс проверялся через Streamlit AppTest; перед защитой следует повторить показ в браузере на нужном компьютере.
+Сохранённая проверка HGB прошла **2 510 условий**; проверка интерфейса — **187 условий**, ещё 29 относятся к разделам архива. Это результаты выполненных проверок в [verification.json](../data/position_dataset_70/tactical/hgb/verification.json) и [ui_verification.json](../data/position_dataset_70/tactical/hgb/ui_verification.json), а не статистическая уверенность в качестве модели. Интерфейс проверялся через Streamlit AppTest; перед защитой следует повторить показ в браузере на нужном компьютере.
 
-Этапы 8 → 32 → 50 → 70 демо отражают развитие проекта, но не составляют единую сопоставимую кривую accuracy: первый результат 69,1% получен на трёх контрольных матчах. Для первых расширений отдельно сохранено [сравнение на одинаковых шести матчах](dataset_progress.json). Старые модели и метрики остаются доступны даже при ухудшении нового результата.
+Этапы 8 → 32 → 50 → 70 демо отражают развитие проекта, но не составляют единую сопоставимую кривую accuracy: первый результат 69,1% получен на трёх контрольных матчах. Для первых расширений отдельно сохранено [сравнение на одинаковых шести матчах](../archive/results/dataset_progress.json). Старые модели и метрики остаются доступны даже при ухудшении нового результата.
 
 ## Материалы для защиты и оставшаяся работа
 
-В [папке отчёта](reports/2026-12-06/README.md) находятся 17-страничный отчёт по шаблону и 8-страничная подготовка: критерии, речь на 4–5 минут, показ приложения и ответы на вопросы. Группа и преподаватель пока оставлены для заполнения. DOCX фиксируют результаты версии `1368831` и пока не включают последующие эксперименты с взаимодействиями/движением, регуляризацией, кривой обучения, высотой и Deep Sets; сами документы сохранены без изменений.
+В [папке отчёта](../reports/2026-12-06/README.md) находятся 17-страничный отчёт по шаблону и 8-страничная подготовка: критерии, речь на 4–5 минут, показ приложения и ответы на вопросы. Группа и преподаватель пока оставлены для заполнения. DOCX фиксируют результаты версии `1368831` и пока не включают последующие эксперименты с взаимодействиями/движением, регуляризацией, кривой обучения, высотой и Deep Sets; сами документы сохранены без изменений.
 
 Подтверждённое участниками распределение: **Койшыман Нурдаулет** — данные, признаки, обучение и основная интеграция; **Мукашев Аядиль** — шаблон анализа ошибочных прогнозов. Полная отдельная страница «Данные и ошибки» в текущую версию не включена; предложенный ранее объём этого модуля не следует выдавать за уже интегрированные функции.
 

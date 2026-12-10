@@ -25,7 +25,7 @@ from event_schema import (EVENT_COLUMNS, EVENT_DTYPES, EVENT_SCHEMA_VERSION,
                           EVENT_TYPES, GRENADE_WEAPONS, MAP_ASSET_VERSION,
                           normalize_weapon)
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 DATA = ROOT / "data" / "position_dataset_50"
 CACHE = ROOT / "data" / "event_cache"
 PRIORITY = {name: index for index, name in enumerate([

@@ -9,7 +9,7 @@ from threadpoolctl import threadpool_limits
 from match_review import build_match_review, export_match_review_html
 from models_100_replay import load_registry100, predict100
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 
 
 def verify():

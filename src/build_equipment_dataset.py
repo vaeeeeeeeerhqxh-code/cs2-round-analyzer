@@ -20,7 +20,7 @@ from equipment_features import (EQUIPMENT_FEATURES, PLAYER_COUNT_FIELDS, PLAYER_
                                  NON_GUN_ITEMS, SCHEMA_VERSION, UTILITY_FIELDS, WEAPON_CLASSES,
                                  equipment_frame_features, normalized_weapon, player_equipment)
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 SOURCE = ROOT / "data" / "position_dataset_50"
 CACHE = ROOT / "data" / "equipment_cache"
 

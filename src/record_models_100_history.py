@@ -6,8 +6,7 @@ from pathlib import Path
 
 from models_100_replay import load_registry100
 from record_experiment_history import plot_history, run_identity
-
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT, project_file
 
 
 def sha(path):
@@ -24,7 +23,7 @@ def append_history(root=ROOT):
         raise ValueError("Frozen training protocol changed")
     protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
     comparison = registry["_release"]["comparison"]
-    history_path = root / "experiment_history.json"
+    history_path = project_file(root, "experiment_history.json")
     before = history_path.read_bytes()
     history = json.loads(before)
     original = protocol["history_runs_before"]
@@ -39,7 +38,7 @@ def append_history(root=ROOT):
         if history["runs"] != original:
             raise ValueError("Cannot create original history archive after appending")
         archive_history.write_bytes(before)
-        graph = root / "experiment_history.png"
+        graph = project_file(root, "experiment_history.png")
         if graph.exists():
             (archive / graph.name).write_bytes(graph.read_bytes())
     if json.loads(archive_history.read_bytes())["runs"] != original:

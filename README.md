@@ -6,7 +6,7 @@
 
 Версия приложения — **10 декабря 2026 года**: код упорядочен, в основном интерфейсе только LR, HGB и MLP на 100 демо. Модуль анализа данных и ошибок сохранён. Авторы: **Койшыман Нурдаулет, Мукашев Аядиль**, группа **ВТ-24-А**.
 
-**[Карта основного кода](docs/CODE_MAP.md)** объясняет, с каких файлов начать. Старые эксперименты — в **[archive/](archive/README.md)**; данные, веса и результаты сохранены по прежним путям.
+**[Карта основного кода](docs/CODE_MAP.md)** объясняет, с каких файлов начать. В корне один Python-файл — `app.py`, который запускает интерфейс. Рабочие модули собраны в `src/`, оформление карты — в `assets/`, прошлые эксперименты и результаты — в `archive/`. Датасеты и материалы защиты остались в `data/` и `reports/`.
 
 **[Актуальные материалы защиты](reports/2026-12-09/defense_final/)**: отчёт, презентация, речь на двоих на 7–8 минут, критерии и ответы на вопросы. Всё на казахском. Локально папку открывает **[OPEN_DEFENSE.cmd](OPEN_DEFENSE.cmd)**.
 
@@ -67,7 +67,7 @@ cd C:\SVM_practice\cs2-round-analyzer
 
 Accuracy — доля правильных ответов по состояниям при пороге 0,5. Состояния внутри раундов и матчей связаны между собой. Brier оценивает ошибку вероятностей; меньше — лучше. «CT 70%» не гарантирует победу. Отдельная высокая оценка на десяти матчах не доказывает такую же точность на любых матчах.
 
-Результаты: [comparison.json](data/position_dataset_100/models/comparison.json), [проверка](data/position_dataset_100/models/verification.json), [зафиксированный протокол](data/position_dataset_100/models/protocol.json). Предыдущая версия: [defense_release.json](defense_release.json). Ни старые числа, ни старые веса не заменены.
+Результаты: [comparison.json](data/position_dataset_100/models/comparison.json), [проверка](data/position_dataset_100/models/verification.json), [зафиксированный протокол](data/position_dataset_100/models/protocol.json). Предыдущая версия: [defense_release.json](archive/results/defense_release.json). Ни старые числа, ни старые веса не заменены.
 
 ## Данные и проверка
 
@@ -110,7 +110,7 @@ cd cs2-round-analyzer
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -c model_constraints.txt
 .\.venv\Scripts\python.exe -m pip install -r requirements-neural.txt -c model_constraints.txt
-.\.venv\Scripts\python.exe check_defense.py
+.\.venv\Scripts\python.exe src\check_defense.py
 .\START_PROJECT.cmd
 ```
 
@@ -122,10 +122,10 @@ py -3.12 -m venv .venv
 
 | Файл / папка | Назначение |
 | --- | --- |
-| [app.py](app.py), [replay_ui.html](replay_ui.html) | Приложение и карта |
-| [demo_import.py](demo_import.py), [match_review.py](match_review.py) | Своя демка и разбор эпизодов |
-| [models_100_view.py](models_100_view.py), [models_100_replay.py](models_100_replay.py) | Сравнение и применение проверенных моделей |
-| [analytics/](analytics/), [описание модуля](docs/analytics_module.md) | Данные, метрики и карты ошибок исторического этапа на 32 демо |
+| [app.py](app.py), [src/app.py](src/app.py), [replay_ui.html](assets/replay_ui.html) | Короткий запуск, интерфейс и карта |
+| [demo_import.py](src/demo_import.py), [match_review.py](src/match_review.py) | Своя демка и разбор эпизодов |
+| [models_100_view.py](src/models_100_view.py), [models_100_replay.py](src/models_100_replay.py) | Сравнение и применение проверенных моделей |
+| [analytics/](src/analytics/), [описание модуля](docs/analytics_module.md) | Данные, метрики и карты ошибок исторического этапа на 32 демо |
 | [tests/](tests/) | Все актуальные проверки: три модели, импорт, повтор, метрики и модуль Аядиля |
 | [archive/](archive/README.md) | Старые эксперименты, архивные тесты и проверка сохранности результатов |
 | [data/sample_replay/](data/sample_replay/) | Готовый раунд без исходного `.dem` |
@@ -136,10 +136,11 @@ py -3.12 -m venv .venv
 | [equipment/](data/position_dataset_100/equipment/), [events/](data/position_dataset_100/events/) | Снаряжение и события |
 | [models/](data/position_dataset_100/models/) | LR, HGB, MLP, калибровка, сохранённые прогнозы, протокол |
 | [data/position_dataset_70/](data/position_dataset_70/), [data/history/](data/history/) | Прежние модели, данные и архивы |
-| [experiment_history.json](experiment_history.json) | Все сохранённые эксперименты |
+| [archive/results/](archive/results/), [experiment_history.json](archive/results/experiment_history.json) | Результаты, графики и старые веса, ранее лежавшие в корне |
 | [reports/2026-12-09/defense_final/](reports/2026-12-09/defense_final/) | Актуальные материалы защиты с вкладом обоих участников |
 | [reports/2026-12-07/update_100/](reports/2026-12-07/update_100/) | Предыдущие материалы на 100 демо, сохранённые без изменений |
-| [README_RESEARCH.md](README_RESEARCH.md), [docs/](docs/) | Подробности прошлых исследований |
+| [src/](src/), [scripts/](scripts/) | Рабочий Python-код и служебный запуск |
+| [README_RESEARCH.md](docs/README_RESEARCH.md), [docs/](docs/) | Подробности прошлых исследований |
 
 `.dem` — запись матча; `.parquet` — таблица; `.joblib` — обычная модель; `.keras` — нейросеть. Исходные **271 демо** — отдельный набор [cs2-round-states.parquet](data/cs2-round-states.parquet). Его accuracy нельзя напрямую сравнивать с текущими 100 демо: отличаются признаки и контроль.
 
@@ -156,15 +157,15 @@ py -3.12 -m venv .venv
 
 Калибровка LR на 100 демо не прошла заранее заданную проверку на обучающих матчах, поэтому в основном просмотре используется исходная вероятность. Калибровка старой LR на 70 демо сохранена в архиве. Это поправка к вероятностям той же LR; исходные модели и результаты остаются сохранены. Подробности и ограничения — [PROBABILITY_CALIBRATION.md](docs/PROBABILITY_CALIBRATION.md).
 
-Описания исследований сохранены в [истории экспериментов](docs/EXPERIMENTS_ARCHIVE.md) и [историческом README](README_RESEARCH.md). Порядок воспроизведения старых команд в отдельной исходной версии — в [archive/README.md](archive/README.md). Для запуска приложения обучение не требуется. Предыдущие модели и метрики не удалены и не перезаписаны.
+Описания исследований сохранены в [истории экспериментов](docs/EXPERIMENTS_ARCHIVE.md) и [историческом README](docs/README_RESEARCH.md). Порядок воспроизведения старых команд в отдельной исходной версии — в [archive/README.md](archive/README.md). Для запуска приложения обучение не требуется. Предыдущие модели и метрики не удалены и не перезаписаны.
 
 ## Вклад и ограничения
 
 **Койшыман Нурдаулет** — сбор и подготовка демо, признаки, обучение и сравнение моделей, основной интерфейс, импорт, воспроизведение и интеграция модулей.
 
-**Мукашев Аядиль** — самостоятельный модуль `analytics/`: EDA и проверка соединения состояний с игроками, тепловые карты, метрики, калибровочный график, список уверенных ошибок, карта конкретного кадра, тесты и документация. Подтверждение — [PR №1](https://github.com/vaeeeeeeeerhqxh-code/cs2-round-analyzer/pull/1), четыре коммита автора **Ayadillka**. Они сохранены в истории объединённой версии. Модуль анализирует сохранённый этап на 32 демо и не переобучает модели. Интеграция в текущую навигацию выполнена отдельно; сбор и обучение на 100 демо не приписываются Аядилю.
+**Мукашев Аядиль** — самостоятельный модуль `src/analytics/`: EDA и проверка соединения состояний с игроками, тепловые карты, метрики, калибровочный график, список уверенных ошибок, карта конкретного кадра, тесты и документация. Подтверждение — [PR №1](https://github.com/vaeeeeeeeerhqxh-code/cs2-round-analyzer/pull/1), четыре коммита автора **Ayadillka**. Они сохранены в истории объединённой версии. Модуль анализирует сохранённый этап на 32 демо и не переобучает модели. Интеграция в текущую навигацию выполнена отдельно; сбор и обучение на 100 демо не приписываются Аядилю.
 
-Проверки модуля: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`. Они проверяют ключи и состав кадра, метрики, выбор ошибки, расчёты на реальных данных и переходы интерфейса. Условия и ограничения описаны в [документации модуля](docs/analytics_module.md).
+Проверки модуля: `.\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v`. Они проверяют ключи и состав кадра, метрики, выбор ошибки, расчёты на реальных данных и переходы интерфейса. Условия и ограничения описаны в [документации модуля](docs/analytics_module.md).
 
 Практическая цель — помогать выбирать эпизоды для разбора, а не гарантировать исход. Экономия времени аналитика, причинное влияние событий и перенос на новые турниры ещё не измерены. Новые исследования сохраняются отдельными запусками, без замены прежних результатов.
 

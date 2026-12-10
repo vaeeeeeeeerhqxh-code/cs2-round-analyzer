@@ -12,6 +12,7 @@ from threadpoolctl import threadpool_limits
 from streamlit.testing.v1 import AppTest
 
 from match_review import build_match_review, export_match_review_html
+from project_paths import project_file
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -120,7 +121,7 @@ class MatchReview(unittest.TestCase):
         node=shutil.which('node')
         if not node:
             self.skipTest('Node.js not installed for the replay timestamp regression check')
-        html=(ROOT/'replay_ui.html').read_text(encoding='utf-8')
+        html=project_file(ROOT, 'replay_ui.html').read_text(encoding='utf-8')
         function=re.search(r'function indexAtTime\(time\)\{.*?return low\}',html).group(0)
         js='const replay={frames:[{time:.86},{time:1.86},{time:4.86},{time:7.5}]};'+function
         js+=';console.log(JSON.stringify([0,1,1.86,4.85,4.86,8].map(indexAtTime)))'

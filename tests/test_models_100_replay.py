@@ -21,6 +21,7 @@ import demo_import
 import equipment_replay as legacy
 import models_100_replay as api
 from probability_calibration import SigmoidMapper
+from project_paths import project_file
 from tactical_features import TACTICAL_FEATURES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +41,7 @@ class Models100Replay(unittest.TestCase):
         cls.root = Path(cls.temporary.name)
         cls.folder = cls.root / api.RELEASE
         cls.folder.mkdir(parents=True)
-        shutil.copyfile(ROOT / "mirage_zones.json", cls.root / "mirage_zones.json")
+        shutil.copyfile(project_file(ROOT, "mirage_zones.json"), cls.root / "mirage_zones.json")
         cls.index = json.loads((SAMPLE / "index.json").read_text(encoding="utf-8"))
         cls.replays = {r["round"]: json.loads((SAMPLE / r["file"]).read_text(encoding="utf-8")) for r in cls.index["rounds"]}
         cls.meta, _ = legacy.replay_requests(ROOT, cls.index, cls.replays, 70)

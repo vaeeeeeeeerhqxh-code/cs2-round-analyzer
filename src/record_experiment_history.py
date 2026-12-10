@@ -1,7 +1,7 @@
 """Сохранить историю фактических результатов, отдельно от общей проверки.
 
 Первый результат 69,1% взят из оригинального отчёта пилота, без пересчёта.
-Запуск: python record_experiment_history.py.
+Запуск: python src/record_experiment_history.py.
 """
 
 import argparse
@@ -11,11 +11,11 @@ import subprocess
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from project_paths import ROOT, project_file
 
-ROOT = Path(__file__).resolve().parent
-REPORT = ROOT / "experiment_history.json"
+REPORT = project_file(ROOT, "experiment_history.json")
 ORIGINAL = ROOT / "data" / "history" / "position_metrics_8demos.json"
-CURRENT = ROOT / "position_model_metrics.json"
+CURRENT = project_file(ROOT, "position_model_metrics.json")
 
 
 def run_identity(run):
@@ -109,7 +109,7 @@ def plot_history(report):
              "влияние расширения отдельно проверяется на одинаковых контрольных матчах.",
              ha="center", fontsize=9, color="#52606D")
     fig.tight_layout(rect=(0, .18 if reserved else .12, 1, .84))
-    fig.savefig(ROOT / "experiment_history.png", dpi=170, facecolor="white")
+    fig.savefig(project_file(ROOT, "experiment_history.png"), dpi=170, facecolor="white")
     plt.close(fig)
 
 
@@ -146,7 +146,7 @@ def plot_long_history(report):
     fig.text(.5, .025, "Все прежние результаты сохранены; размеры проверок и критерии выбора между этапами различаются.\n"
              "Настройка параметров выполняется только на обучающих матчах. Точные условия — в таблице запусков.", ha="center", fontsize=9)
     fig.tight_layout(rect=(0, .06, 1, .96))
-    fig.savefig(ROOT / "experiment_history.png", dpi=170, facecolor="white")
+    fig.savefig(project_file(ROOT, "experiment_history.png"), dpi=170, facecolor="white")
     plt.close(fig)
 
 

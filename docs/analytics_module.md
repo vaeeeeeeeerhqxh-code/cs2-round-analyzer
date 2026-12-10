@@ -98,7 +98,7 @@ py -3.12 -m venv .venv
 | `tests/test_analytics_ui.py` | Переходы между разделами, переключение моделей, фильтры и выбор кадра через AppTest |
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
 ```
 
 ## Рассказ на защиту (1–2 минуты)

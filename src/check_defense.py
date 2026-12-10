@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT, project_file
 
 
 def check_release100(root):
@@ -57,7 +57,7 @@ def check(include_neural=True):
                      'data/position_dataset_100/position_demos.json',
                      'data/position_dataset_100/events/events.parquet',
                      'data/position_dataset_100/events/event_manifest.json']:
-        if not (ROOT / relative).is_file():
+        if not project_file(ROOT, relative).is_file():
             failures.append('Missing runtime data: ' + relative)
     full_sample = ROOT / 'data/sample_full_match'
     if full_sample.is_dir():

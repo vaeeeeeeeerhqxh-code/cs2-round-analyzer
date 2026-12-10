@@ -1,15 +1,14 @@
 """Finish stage100 from frozen downloads; safe resume, no model training."""
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
 
 from build_collection_100 import extract_new, file_hash, save_json
+from project_paths import ROOT, source_file
 
-ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'data/position_dataset_100'
 BASE=ROOT/'data/position_dataset_70'
 
@@ -18,7 +17,7 @@ def run(script,*args):
     if shutil.disk_usage(ROOT).free<3*1024**3:
         raise RuntimeError('Keep3GiB free; no prior files deleted')
     print('STAGE',script,flush=True)
-    subprocess.run([sys.executable,'-X','utf8','-u',str(ROOT/script),*map(str,args)],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'-X','utf8','-u',str(source_file(ROOT,script)),*map(str,args)],cwd=ROOT,check=True)
 
 
 def main():

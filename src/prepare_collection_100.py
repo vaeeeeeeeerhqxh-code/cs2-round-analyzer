@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 BASE = ROOT / "data/position_dataset_70"
 OUT = ROOT / "data/position_dataset_100"
 REVISION = "94405b3cb7107293555141bce9b02a3f7b988809"

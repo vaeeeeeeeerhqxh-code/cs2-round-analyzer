@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from project_paths import ROOT, project_file
 
-ROOT = Path(__file__).resolve().parents[1]
 STATES = ROOT / "data/position_states.parquet"
 PLAYERS = ROOT / "data/player_positions.parquet"
 RADAR = ROOT / "data/sample_replay/radar.png"
@@ -37,7 +37,9 @@ def dataset_digest(path):
 
 def model_directory(digest, root=ROOT):
     # Поздние версии проекта хранят модели этапа 32 в истории.
-    for folder in (root, root / "data/history/position_32"):
+    root = Path(root)
+    for folder in (project_file(root, "position_model_metrics.json").parent,
+                   root / "data/history/position_32"):
         report = folder / "position_model_metrics.json"
         if report.exists():
             metadata = json.loads(report.read_text(encoding="utf-8"))

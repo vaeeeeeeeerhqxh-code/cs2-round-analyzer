@@ -12,7 +12,7 @@ from awpy import Demo, data
 
 from position_features import frame_features
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 SCHEMA = 4
 
 

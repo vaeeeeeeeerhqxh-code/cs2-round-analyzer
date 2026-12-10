@@ -1,4 +1,4 @@
-"""Extend an existing position dataset using only a pinned manifest allowlist.
+"""Collect frozen stage100 while preserving every prior70 row, role and artifact.
 
 Earlier rows are copied exactly. Only new SHA-256 recordings are decoded;
 train/test/holdout roles are assigned by the manifest before extraction.
@@ -7,7 +7,7 @@ train/test/holdout roles are assigned by the manifest before extraction.
 import argparse
 import hashlib
 import json
-import os
+import shutil
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,9 +16,10 @@ import numpy as np
 import pandas as pd
 from awpy import data
 
-from build_position_dataset import SCHEMA, extract
+from build_position_stage import extract_new as extract_position_new
+from collection_100_sources import validate_source_plan, replace_with_retry
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 
 
 def file_hash(path):
@@ -29,53 +30,13 @@ def file_hash(path):
 def save_json(path, value):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    replace_with_retry(temporary,path)
 
 
 def extract_new(task):
-    item, seconds, cache_dir = task
-    path = ROOT / "demos" / item["filename"]
-    digest = item["expected_sha256"]
-    if path.stat().st_size != item["expected_bytes"] or file_hash(path) != digest:
-        raise ValueError(f"Source size/SHA mismatch: {path.name}")
-    with path.open("rb") as stream:
-        if stream.read(8) != b"PBDEMS2\x00":
-            raise ValueError(f"Not a CS2 demo: {path.name}")
-    cache = Path(cache_dir)
-    cache.mkdir(parents=True, exist_ok=True)
-    prefix = cache / f"{digest}_v{SCHEMA}_{seconds:g}"
-    state_path = Path(f"{prefix}_states.parquet")
-    player_path = Path(f"{prefix}_players.parquet")
-    info_path = Path(f"{prefix}.json")
-    info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
-    valid_cache = (state_path.exists() and player_path.exists()
-                   and info.get("states_sha256") == file_hash(state_path)
-                   and info.get("players_sha256") == file_hash(player_path))
-    if valid_cache:
-        states, players = pd.read_parquet(state_path), pd.read_parquet(player_path)
-        diagnostics = info["diagnostics"]
-    else:
-        states, players, diagnostics = extract(path, digest, item["split"], seconds,
-                                                data.map_data(2000950)["de_mirage"])
-        for target, frame in [(state_path, states), (player_path, players)]:
-            temporary = target.with_suffix(f".{os.getpid()}.tmp")
-            frame.to_parquet(temporary, index=False)
-            temporary.replace(target)
-        save_json(info_path, {"schema": SCHEMA, "sha256": digest, "interval_seconds": seconds,
-                              "states_sha256": file_hash(state_path), "players_sha256": file_hash(player_path),
-                              "diagnostics": diagnostics})
-    for frame in (states, players):
-        frame["demo_filename"] = item["filename"]
-        frame["split"] = item["split"]
-        frame["cohort"] = item["cohort"]
-    metadata = {"file": path.name, "split": item["split"], "sha256": digest,
-                "matches_reference": False, "states": len(states), "rounds": int(states["round"].nunique()),
-                "skipped_frames": diagnostics["skipped"], "tick_rate": diagnostics["tick_rate"],
-                "requested_snapshot_ticks": diagnostics["requested_snapshot_ticks"],
-                "missing_snapshot_ticks": diagnostics["missing_snapshot_ticks"],
-                "invalid_snapshot_ticks": diagnostics["invalid_snapshot_ticks"],
-                "interval_seconds": seconds, "cohort": item["cohort"], "source_url": item["url"]}
-    return states, players, metadata
+    if shutil.disk_usage(ROOT).free < 3 * 1024**3:
+        raise RuntimeError("Keep at least 3GiB free; prior inputs are never deleted")
+    return extract_position_new(task)
 
 
 def summary(frame):
@@ -112,8 +73,8 @@ def validate_complete_stage(base, out):
     pd.testing.assert_frame_equal(enriched[states.columns], states, check_exact=True)
     check("enriched_all_original_anchors_exact", True)
     pd.testing.assert_frame_equal(events.loc[events.demo_sha256.isin(old_hashes)].reset_index(drop=True), old_events, check_exact=True)
-    check("old_fifty_event_rows_order_dtypes_exact", True)
-    check("old_fifty_event_metadata_exact", event_info["files"][:len(old_event_info["files"])] == old_event_info["files"])
+    check("old_seventy_event_rows_order_dtypes_exact", True)
+    check("old_seventy_event_metadata_exact", event_info["files"][:len(old_event_info["files"])] == old_event_info["files"])
     roles = states[["demo_sha256", "split", "cohort"]].drop_duplicates().set_index("demo_sha256").sort_index()
     event_roles = events[["demo_sha256", "split", "cohort"]].drop_duplicates().set_index("demo_sha256").sort_index()
     pd.testing.assert_frame_equal(event_roles, roles, check_exact=True)
@@ -152,11 +113,11 @@ def validate_complete_stage(base, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-dir", type=Path, default=ROOT / "data" / "position_dataset_50")
-    parser.add_argument("--sources", type=Path, default=ROOT / "data" / "position_dataset_70" / "demo_sources.json")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "data" / "position_dataset_70")
-    parser.add_argument("--expected-new", type=int, default=20)
-    parser.add_argument("--expected-new-holdout", type=int, default=5)
+    parser.add_argument("--base-dir", type=Path, default=ROOT / "data" / "position_dataset_70")
+    parser.add_argument("--sources", type=Path, default=ROOT / "data" / "position_dataset_100" / "demo_sources.json")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "data" / "position_dataset_100")
+    parser.add_argument("--expected-new", type=int, default=30)
+    parser.add_argument("--expected-new-holdout", type=int, default=10)
     parser.add_argument("--seconds", type=float, default=5.0)
     parser.add_argument("--workers", type=int, choices=[1, 2], default=2)
     parser.add_argument("--validate-enriched", action="store_true", help="Validate completed equipment/events without decoding demos")
@@ -170,12 +131,14 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     prior_paths = [base / filename for filename in ["position_states.parquet", "player_positions.parquet", "position_demos.json",
                    "events/events.parquet", "events/event_manifest.json", "equipment/position_states.parquet",
-                   "equipment/player_equipment.parquet", "equipment/dataset_manifest.json"]]
+                   "equipment/player_equipment.parquet", "equipment/dataset_manifest.json",
+                   "tactical/position_states.parquet", "tactical/c4_observations.parquet", "tactical/feature_manifest.json"]]
     fingerprints = {str(path.relative_to(ROOT)): file_hash(path) for path in prior_paths}
     old_states = pd.read_parquet(base / "position_states.parquet")
     old_players = pd.read_parquet(base / "player_positions.parquet")
     old_files = json.loads((base / "position_demos.json").read_text(encoding="utf-8"))
     source = json.loads(args.sources.read_text(encoding="utf-8"))
+    source_audit = validate_source_plan()
     items = source["demos"]
     checks = {}
 
@@ -190,9 +153,10 @@ def main():
     old_by_hash = {item["sha256"]: item for item in old_files}
     check("base_metadata_has_one_row_per_demo", len(old_by_hash) == len(old_files) == len(old_hashes)
           and set(old_by_hash) == old_hashes)
-    check("base_has_fifty_demos_and_nine_monitoring_test", len(old_hashes) == 50
+    check("base_has_seventy_demos_fifty_six_train_nine_test_five_reused_holdout", len(old_hashes) == 70
           and old_states.loc[old_states.split.eq("test"), "demo_sha256"].nunique() == 9
-          and old_states.loc[old_states.split.eq("train"), "demo_sha256"].nunique() == 41)
+          and old_states.loc[old_states.split.eq("train"), "demo_sha256"].nunique() == 56
+          and old_states.loc[old_states.split.eq("holdout"), "demo_sha256"].nunique() == 5)
     for item in items:
         check(f"safe_filename_{item['filename']}", Path(item["filename"]).name == item["filename"] and item["filename"].endswith(".dem"))
         if item["expected_sha256"] in old_hashes:
@@ -204,7 +168,7 @@ def main():
     check("new_filenames_do_not_alias_base", not ({item["filename"] for item in new_items} & set(old_states.demo_filename)))
     check("new_roles_preassigned_train_or_holdout", all(item["split"] in {"train", "holdout"} for item in new_items))
     check("new_holdout_count_preassigned", sum(item["split"] == "holdout" for item in new_items) == args.expected_new_holdout)
-    check("new_cohorts_preassigned", all(item["cohort"] == ("fresh_holdout_70" if item["split"] == "holdout" else "expansion_70_train") for item in new_items))
+    check("new_cohorts_preassigned", all(item["cohort"] == ("fresh_holdout_100" if item["split"] == "holdout" else "expansion_100_train") for item in new_items))
     tables, raw_tables, files = [old_states], [old_players], list(old_files)
     tasks = [(item, args.seconds, str(out / "position_cache")) for item in new_items]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -216,6 +180,8 @@ def main():
                     frame[name] = frame[name].astype(previous[name].dtype)
                 (tables if previous is old_states else raw_tables).append(frame)
             files.append(metadata)
+            save_json(out / "collection_progress.json", {"stage": "positions", "completed_new_demos": index,
+                       "new_demos": len(tasks), "free_GiB": shutil.disk_usage(ROOT).free / 2**30})
             print(f"Position {index}/{len(tasks)} {metadata['file']}: {metadata['states']} states ({metadata['split']})", flush=True)
     states, players = pd.concat(tables, ignore_index=True), pd.concat(raw_tables, ignore_index=True)
     pd.testing.assert_frame_equal(states.iloc[:len(old_states)], old_states, check_exact=True)
@@ -248,7 +214,7 @@ def main():
     for side, prefix in [("CT", "ct"), ("T", "t")]:
         check(f"alive_count_matches_players_{prefix}", indexed[f"{prefix}_alive"].eq(native_alive.xs(side, level="side").reindex(indexed.index)).all())
     role_counts = states.groupby("split").demo_sha256.nunique().to_dict()
-    check("roles_fifty_six_train_nine_test_five_fresh_holdout", role_counts == {"train": 56, "test": 9, "holdout": 5})
+    check("roles_seventy_six_train_nine_test_fifteen_holdout", role_counts == {"train": 76, "test": 9, "holdout": 15})
     matching = players[["demo_sha256", "tick", "round", "split", "cohort"]].drop_duplicates().merge(
         states[["demo_sha256", "tick", "round", "split", "cohort"]], how="outer", indicator=True)
     check("player_state_identity_and_roles", matching._merge.eq("both").all())
@@ -266,11 +232,13 @@ def main():
         temporary.replace(out / filename)
     save_json(out / "position_demos.json", files)
     report = {"status": "passed", "checks": checks, "base_files_sha256": fingerprints,
+              "source_selection_audit": source_audit,
               "source_manifest_sha256": file_hash(args.sources), "states_sha256": file_hash(out / "position_states.parquet"),
               "players_sha256": file_hash(out / "player_positions.parquet"), "base": summary(old_states),
               "new": summary(states.iloc[len(old_states):]), "total": summary(states), "player_rows": len(players)}
     save_json(out / "data_validation.json", report)
     collection = {"status": "positions_collected_validated", "validated_at_utc": datetime.now(timezone.utc).isoformat(),
+                  "source_selection_audit": source_audit,
                   "previous_dataset_demos": len(old_hashes), "total": summary(states), "new": report["new"], "player_rows": len(players),
                   "by_split": {str(key): summary(group) for key, group in states.groupby("split")},
                   "by_cohort": {str(key): summary(group) for key, group in states.groupby("cohort")},
@@ -279,7 +247,7 @@ def main():
                   "sampling": {"requested_snapshots": sum(len(item["requested_snapshot_ticks"]) for item in files),
                                "complete_snapshots": len(states), "missing_snapshots": sum(len(item["missing_snapshot_ticks"]) for item in files),
                                "invalid_snapshots": sum(len(item["invalid_snapshot_ticks"]) for item in files)},
-                  "validation_checks_passed": len(checks), "policy": "Only manifest new SHA allowlist decoded; base50 exact rows copied; fresh holdout not training data"}
+                  "validation_checks_passed": len(checks), "policy": "Only manifest new SHA allowlist decoded; base70 exact rows copied; fresh holdout not training data"}
     save_json(out / "collection_summary.json", collection)
     print(json.dumps(collection, ensure_ascii=False, indent=2), flush=True)
 

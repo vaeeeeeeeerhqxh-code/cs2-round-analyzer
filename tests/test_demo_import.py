@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -21,6 +22,13 @@ SAMPLE = ROOT / "data/sample_replay"
 
 
 class DemoImport(unittest.TestCase):
+    def setUp(self):
+        # These tiny fixtures test import behavior independently of host capacity.
+        capacity = patch.object(importer.shutil, 'disk_usage',
+                                return_value=SimpleNamespace(free=2 * 1024**3))
+        self.disk_usage = capacity.start()
+        self.addCleanup(capacity.stop)
+
     @classmethod
     def setUpClass(cls):
         (ROOT / "report_work").mkdir(exist_ok=True)
@@ -130,6 +138,21 @@ class DemoImport(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Mirage"):
                 importer.prepare_import(self.source, self.root / "wrong_map", self.root)
         self.assertFalse((self.root / "wrong_map/index.json").exists())
+
+    def test_low_disk_space_preserves_source_and_leaves_no_upload_or_job(self):
+        self.disk_usage.return_value.free = 128 * 1024**2
+        original = self.source.read_bytes()
+        jobs = importer._job_root(self.root)
+        before_jobs = set(jobs.glob('*/status.json'))
+        uploads = self.root / 'data/local_replays/.uploads'
+        before_uploads = set(uploads.iterdir()) if uploads.exists() else set()
+        with self.assertRaisesRegex(ValueError, '512'):
+            importer.start_import(self.root, source_path=self.source)
+        with self.assertRaisesRegex(ValueError, 'Недостаточно места'):
+            importer.start_import(self.root, upload=io.BytesIO(original), filename='low_space.dem')
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertEqual(set(jobs.glob('*/status.json')), before_jobs)
+        self.assertEqual(set(uploads.iterdir()), before_uploads)
 
     def test_rejected_uploads_leave_no_orphan_copies_and_preserve_originals(self):
         upload_root = self.root / 'data/local_replays/.uploads'

@@ -20,7 +20,7 @@ from tactical_features import (C4_FEATURES, DEFAULT_ZONES, TACTICAL_EXTRA_FEATUR
                                TACTICAL_SCHEMA_VERSION, ZONE_FEATURES, ZONE_NAMES, load_zones,
                                tactical_frame_analysis, tactical_frame_features, zones_sha256)
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 SOURCE = ROOT / "data" / "position_dataset_100"
 
 

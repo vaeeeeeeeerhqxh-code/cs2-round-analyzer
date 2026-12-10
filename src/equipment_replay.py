@@ -10,6 +10,7 @@ import pandas as pd
 
 from event_replay import EventReplayUnavailable, _apply_probabilities, source_metadata
 from position_features import frame_features
+from project_paths import project_file
 
 EQUIPMENT_BASE = "equipment_base"
 EQUIPMENT_POSITION = "equipment_position"
@@ -87,7 +88,7 @@ def equipment_model_ready(root, key):
     shared = [dataset / "events" / name for name in ("events.parquet", "event_manifest.json")]
     shared.append(dataset / "position_demos.json")
     if key in TACTICAL_KEYS:
-        shared.append(Path(root) / "mirage_zones.json")
+        shared.append(project_file(root, "mirage_zones.json"))
     return all((directory / name).is_file() for name in names) and all(path.is_file() for path in shared)
 
 
@@ -97,9 +98,9 @@ def equipment_revision(root, key):
     paths += [equipment_dataset_folder(root, equipment_stage(key)) / "events" / name
               for name in ("events.parquet", "event_manifest.json")]
     if key in TACTICAL_KEYS:
-        paths.append(Path(root) / "mirage_zones.json")
+        paths.append(project_file(root, "mirage_zones.json"))
     revision = tuple(path.stat().st_mtime_ns for path in paths)
-    return revision + (_sha(Path(root) / "mirage_zones.json"),) if key in TACTICAL_KEYS else revision
+    return revision + (_sha(project_file(root, "mirage_zones.json")),) if key in TACTICAL_KEYS else revision
 
 
 def _sha(path):
@@ -274,10 +275,10 @@ def predict_equipment_match(root, index, replays, key, replay_dir=None, predicto
         report_file = directory / ("position_model_metrics.json" if kind == EQUIPMENT_POSITION else "metrics.json")
         tactical_report = (dict(tactical_report_override) if tactical_report_override is not None else
                            json.loads(report_file.read_text(encoding="utf-8")))
-        if tactical_report.get("zones_sha256") != _sha(root / "mirage_zones.json"):
+        if tactical_report.get("zones_sha256") != _sha(project_file(root, "mirage_zones.json")):
             raise EventReplayUnavailable("Разметка зон не совпала с зафиксированной тактической моделью.")
         try:
-            tactical_zones = load_zones(root / "mirage_zones.json")
+            tactical_zones = load_zones(project_file(root, "mirage_zones.json"))
         except ValueError as error:
             raise EventReplayUnavailable(f"Не удалось прочитать разметку зон: {error}") from error
     by_tick = {int(tick): frame for tick, frame in equipment.groupby("tick")}

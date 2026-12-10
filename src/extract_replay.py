@@ -1,6 +1,6 @@
 """Извлечь раунды CS2 для локального повтора.
 
-Запуск: python extract_replay.py "C:\\path\\to\\match.dem" [--round 3]
+Запуск: python src/extract_replay.py "C:\\path\\to\\match.dem" [--round 3]
 Личные данные остаются в data/local_replays/ (эта папка исключена из Git).
 """
 
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import polars as pl
 from awpy import Demo, data
+from project_paths import ROOT
 
 
 ASSET_VERSION = 2000950  # Закреплённая версия карты.
@@ -36,7 +37,7 @@ if rounds.is_empty():
 
 kills, bomb = demo.kills, demo.bomb
 meta = data.map_data(ASSET_VERSION)[map_name]
-out = args.output or Path(__file__).resolve().parent / "data" / "local_replays"
+out = args.output or ROOT / "data" / "local_replays"
 out.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(data.radar_path(map_name, version=ASSET_VERSION), out / "radar.png")
 

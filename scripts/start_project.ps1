@@ -1,6 +1,6 @@
 param([switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
-$projectRoot = $PSScriptRoot
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $pythonExe = Join-Path $projectRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $pythonExe)) {
     Write-Host 'Python environment is missing. Follow the installation steps in README.md.'
@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $pythonExe)) {
 }
 Push-Location -LiteralPath $projectRoot
 try {
-    & $pythonExe (Join-Path $projectRoot 'check_defense.py') --without-neural
+    & $pythonExe (Join-Path $projectRoot 'src\check_defense.py') --without-neural
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     $address = 'http://localhost:8501/'
     # Probe the same IPv4 address as the server, without a slow IPv6 fallback.

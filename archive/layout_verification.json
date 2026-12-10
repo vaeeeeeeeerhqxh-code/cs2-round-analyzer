@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-10",
+  "baseline_commit": "3bacedc705eff786524842ffd7c21be051777c88",
+  "purpose": "Group current code under src, move old root artifacts to archive/results, preserve all previous experiment evidence.",
+  "root_python_files": 1,
+  "source_python_files": 48,
+  "tests": {
+    "command": ".venv/Scripts/python.exe -m unittest discover -s tests -t . -q",
+    "passed": 65,
+    "failed": 0
+  },
+  "preservation": {
+    "saved_evidence": 2328,
+    "archived_sources": 86,
+    "frozen_sources": 11,
+    "all_passed": true
+  },
+  "relocated_artifacts": {
+    "preserved": 20,
+    "git_tracked": 19,
+    "local_only": [
+      "archive/results/position_predictions.csv"
+    ]
+  },
+  "indexed_relocated_artifacts_and_frozen_sources_checked": 30,
+  "readiness": "PASS: all three current models and their recorded hashes",
+  "browser": "Reloaded root app; tactical replay and only LR, HGB, MLP available.",
+  "training_or_metric_recomputation": false,
+  "historical_verification": "Original source bytes retained under archive/frozen_sources; old training plan rejects changed active source.",
+  "backups": [
+    "dist/CS2_project_defense_2026-12-09.zip",
+    "dist/before_compact_layout_sources_2026-12-10.zip"
+  ]
+}

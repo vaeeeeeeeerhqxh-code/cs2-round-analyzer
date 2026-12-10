@@ -12,6 +12,7 @@ import numpy as np
 
 from equipment_replay import EventReplayUnavailable, _sha, predict_equipment_match, TACTICAL_POSITION_70
 from probability_calibration import SigmoidMapper
+from project_paths import project_file
 from tactical_features import TACTICAL_FEATURES, load_zones
 
 MODEL_KEYS = ("lr100", "hgb100", "mlp100")
@@ -107,10 +108,10 @@ def load_registry100(root):
         manifest_path = root / manifest_relative
         _require(plan["inputs"].get(manifest_relative) == _sha(manifest_path), "изменена схема тактических признаков")
         manifest = _read(manifest_path)
-        zones_sha = _sha(root / "mirage_zones.json")
+        zones_sha = _sha(project_file(root, "mirage_zones.json"))
         _require(manifest.get("features") == TACTICAL_FEATURES and manifest.get("zones_sha256") == zones_sha,
                  "не совпали 136 признаков или разметка зон Mirage")
-        load_zones(root / "mirage_zones.json")
+        load_zones(project_file(root, "mirage_zones.json"))
 
         for key in MODEL_KEYS:
             item = registry["models"][key]
